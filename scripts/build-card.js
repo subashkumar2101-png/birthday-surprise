@@ -1,18 +1,20 @@
 import fs from "node:fs";
 
 const CONFIG = {
-  girlfriendName: "Aiswarya",
+  girlfriendName: "Her Name",
   birthdayMonthDay: "12-14", // December 14
   birthdayMessage:
     "Happy Birthday, my love! Every single day with you is my favorite chapter. Here's to celebrating you today and always.",
 
-  // Optional: Add a direct image URL or a path inside public/ (e.g., "./us.jpg"). Leave "" to hide.
-  photoUrl: "",
+  // Revealed when she clicks "Click here for the gift"
+  giftLabel: "Click here for the gift 🎁",
+  photoUrl: "./us.jpg",
   photoCaption: "One of my favorite moments with you",
 
-  // Optional: Add a Spotify / YouTube / Apple Music link. Leave "" to hide.
-  songTitle: "Our Song — Artist Name",
-  songUrl: "https://www.jiosaavn.com/song/pavazha-malli-from-think-indie/GB5aeUx9cGw",
+  // Your song link
+  songTitle: "Our Song — Listen on YouTube",
+  songUrl:
+    "https://www.youtube.com/watch?v=b68HETiNO98&list=RDb68HETiNO98&start_radio=1",
 
   // 7-day countdown leading into December 14!
   dateMessages: {
@@ -75,11 +77,16 @@ function escapeHtml(str) {
     .replaceAll('"', "&quot;");
 }
 
-const photoSection = CONFIG.photoUrl
-  ? `<figure class="photo-wrap">
-      <img src="${escapeHtml(CONFIG.photoUrl)}" alt="${escapeHtml(CONFIG.photoCaption)}" />
-      <figcaption>${escapeHtml(CONFIG.photoCaption)}</figcaption>
-    </figure>`
+const giftSection = CONFIG.photoUrl
+  ? `<div class="gift-section">
+      <button type="button" class="gift-btn" id="reveal-gift-btn" aria-expanded="false" aria-controls="gift-reveal">
+        ${escapeHtml(CONFIG.giftLabel)}
+      </button>
+      <figure class="photo-wrap" id="gift-reveal" hidden>
+        <img src="${escapeHtml(CONFIG.photoUrl)}" alt="${escapeHtml(CONFIG.photoCaption)}" />
+        <figcaption>${escapeHtml(CONFIG.photoCaption)}</figcaption>
+      </figure>
+    </div>`
   : "";
 
 const songSection = CONFIG.songUrl
@@ -119,6 +126,7 @@ const html = `<!doctype html>
         --bg: #fff5f7;
         --card: #ffffff;
         --accent: #e11d48;
+        --accent-hover: #be123c;
         --accent-soft: #ffe4e6;
         --text: #27171c;
         --muted: #6b4c57;
@@ -130,9 +138,7 @@ const html = `<!doctype html>
         display: grid;
         place-items: center;
         padding: 1.5rem;
-        background:
-          linear-gradient(rgba(255, 245, 247, 0.72), rgba(255, 228, 230, 0.78)),
-          url("./bg.jpg") center / cover no-repeat fixed;
+        background: radial-gradient(circle at top, #ffe4e6, var(--bg) 65%);
         font-family: system-ui, -apple-system, sans-serif;
         color: var(--text);
       }
@@ -174,20 +180,41 @@ const html = `<!doctype html>
         font-style: italic;
         line-height: 1.55;
       }
+      .gift-section {
+        margin-bottom: 1.5rem;
+      }
+      .gift-btn {
+        width: 100%;
+        cursor: pointer;
+        border: none;
+        border-radius: 14px;
+        padding: 0.9rem 1.25rem;
+        background: var(--accent);
+        color: #ffffff;
+        font-size: 1rem;
+        font-weight: 600;
+        transition: background 0.2s ease, transform 0.15s ease;
+      }
+      .gift-btn:hover {
+        background: var(--accent-hover);
+      }
+      .gift-btn:active {
+        transform: scale(0.99);
+      }
       .photo-wrap {
-        margin: 0 0 1.5rem;
+        margin: 1rem 0 0;
         text-align: center;
       }
       .photo-wrap img {
         width: 100%;
-        max-height: 320px;
+        max-height: 340px;
         object-fit: cover;
         border-radius: 16px;
         border: 1px solid #fecdd3;
       }
       .photo-wrap figcaption {
-        margin-top: 0.5rem;
-        font-size: 0.85rem;
+        margin-top: 0.55rem;
+        font-size: 0.88rem;
         color: var(--muted);
       }
       .song-box {
@@ -231,14 +258,32 @@ const html = `<!doctype html>
       <h1>${headline}</h1>
       <p class="lead">${subtext}</p>
       <div class="note-box">"${escapeHtml(todaysNote)}"</div>
-      ${photoSection}
       ${songSection}
+      ${giftSection}
       <h2>Little Things I Adore About You</h2>
       <ul>
         ${reasonsHtml}
       </ul>
       <footer>Updated automatically for December 14</footer>
     </main>
+    <script>
+      const btn = document.getElementById("reveal-gift-btn");
+      const panel = document.getElementById("gift-reveal");
+      if (btn && panel) {
+        btn.addEventListener("click", () => {
+          const isHidden = panel.hasAttribute("hidden");
+          if (isHidden) {
+            panel.removeAttribute("hidden");
+            btn.setAttribute("aria-expanded", "true");
+            btn.textContent = "Hide gift photo";
+          } else {
+            panel.setAttribute("hidden", "");
+            btn.setAttribute("aria-expanded", "false");
+            btn.textContent = ${JSON.stringify(CONFIG.giftLabel)};
+          }
+        });
+      }
+    </script>
   </body>
 </html>
 `;
