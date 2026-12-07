@@ -1,7 +1,7 @@
 import fs from "node:fs";
 
 const CONFIG = {
-  girlfriendName: "Her Name",
+  girlfriendName: "Aiswarya",
   birthdayMonthDay: "12-14", // December 14
   birthdayMessage:
     "Happy Birthday, my love! Every single day with you is my favorite chapter. Here's to celebrating you today and always.",
@@ -12,7 +12,7 @@ const CONFIG = {
 
   // Optional: Add a Spotify / YouTube / Apple Music link. Leave "" to hide.
   songTitle: "Our Song — Artist Name",
-  songUrl: "https://open.spotify.com/",
+  songUrl: "https://www.jiosaavn.com/song/pavazha-malli-from-think-indie/GB5aeUx9cGw",
 
   // 7-day countdown leading into December 14!
   dateMessages: {
@@ -130,7 +130,9 @@ const html = `<!doctype html>
         display: grid;
         place-items: center;
         padding: 1.5rem;
-        background: radial-gradient(circle at top, #ffe4e6, var(--bg) 65%);
+        background:
+          linear-gradient(rgba(255, 245, 247, 0.72), rgba(255, 228, 230, 0.78)),
+          url("./bg.jpg") center / cover no-repeat fixed;
         font-family: system-ui, -apple-system, sans-serif;
         color: var(--text);
       }
