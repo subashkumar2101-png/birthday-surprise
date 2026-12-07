@@ -99,7 +99,8 @@ const reasonsHtml = CONFIG.reasonsILoveYou
   .join("\n        ");
 
 const headline = isBirthdayToday
-  ? `Happy Birthday, ${escapeHtml(CONFIG.girlfriendName)}!` : `${daysLeft} ${daysLeft === 1 ? "Day" : "Days"} Until ${escapeHtml(CONFIG.girlfriendName)}'s Birthday`;
+  ? `Happy Birthday, ${escapeHtml(CONFIG.girlfriendName)}!`
+  : `${daysLeft} ${daysLeft === 1 ? "Day" : "Days"} Until ${escapeHtml(CONFIG.girlfriendName)}'s Birthday`;
 
 const subtext = isBirthdayToday
   ? escapeHtml(CONFIG.birthdayMessage)
@@ -228,7 +229,8 @@ const html = `<!doctype html>
       <h1>${headline}</h1>
       <p class="lead">${subtext}</p>
       <div class="note-box">"${escapeHtml(todaysNote)}"</div>
-      ${photoSection}${songSection}
+      ${photoSection}
+      ${songSection}
       <h2>Little Things I Adore About You</h2>
       <ul>
         ${reasonsHtml}
@@ -240,4 +242,4 @@ const html = `<!doctype html>
 `;
 
 fs.writeFileSync("public/index.html", html, "utf8");
-console.log(`Built page for ${todayMonthDay}
+console.log(`Built page for ${todayMonthDay} (daysLeft=${daysLeft})`);
