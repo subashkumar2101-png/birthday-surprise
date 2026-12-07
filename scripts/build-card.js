@@ -92,7 +92,12 @@ const motes = [
 const motesHtml = motes
   .map(
     (m) =>
-      `<span class="mote" style="left:${m.left};width:${m.size};height:${m.size};animation-delay:${m.delay};animation-duration:${m.duration};"></span>` ) .join("\n        ");  const cacheBustedPhotoUrl = CONFIG.photoUrl ? `${CONFIG.photoUrl}${CONFIG.photoUrl.includes("?") ? "&" : "?"}v=${nowUtc.getTime()}`
+      `<span class="mote" style="left:${m.left};width:${m.size};height:${m.size};animation-delay:${m.delay};animation-duration:${m.duration};"></span>`
+  )
+  .join("\n        ");
+
+const cacheBustedPhotoUrl = CONFIG.photoUrl
+  ? `${CONFIG.photoUrl}${CONFIG.photoUrl.includes("?") ? "&" : "?"}v=${nowUtc.getTime()}`
   : "";
 
 const giftSection = cacheBustedPhotoUrl
@@ -134,7 +139,8 @@ const reasonsHtml = CONFIG.reasonsILoveYou
   .join("\n        ");
 
 const headline = isBirthdayToday
-  ? `Happy Birthday, ${escapeHtml(CONFIG.girlfriendName)}!` : `${daysLeft} ${daysLeft === 1 ? "Day" : "Days"} Until ${escapeHtml(CONFIG.girlfriendName)}'s Birthday`;
+  ? `Happy Birthday, ${escapeHtml(CONFIG.girlfriendName)}!`
+  : `${daysLeft} ${daysLeft === 1 ? "Day" : "Days"} Until ${escapeHtml(CONFIG.girlfriendName)}'s Birthday`;
 
 const subtext = isBirthdayToday
   ? escapeHtml(CONFIG.birthdayMessage)
@@ -494,4 +500,96 @@ const html = `<!doctype html>
           <rect x="17" y="21" width="10" height="20" rx="4" fill="#4f6d9a" />
           <path class="arm-a" d="M23 23 L35 34" stroke="#3b4d6b" stroke-width="4" stroke-linecap="round" />
           <path class="leg-b" d="M20 41 L14 66" stroke="#28354b" stroke-width="4.5" stroke-linecap="round" />
-          <path class="leg
+          <path class="leg-a" d="M24 41 L30 66" stroke="#3b4d6b" stroke-width="4.5" stroke-linecap="round" />
+        </svg>
+      </div>
+      <div class="runner girl">
+        <svg viewBox="0 0 44 74">
+          <circle cx="22" cy="12" r="7" fill="#c94a63" />
+          <path d="M15 11 Q14 22 13 26" stroke="#9e3449" stroke-width="3.5" fill="none" stroke-linecap="round" />
+          <path class="arm-b" d="M22 22 L12 36" stroke="#c94a63" stroke-width="3.8" stroke-linecap="round" />
+          <path d="M16 21 L28 21 L32 43 L12 43 Z" fill="#e56b82" />
+          <path class="arm-a" d="M23 23 L35 34" stroke="#c94a63" stroke-width="3.8" stroke-linecap="round" />
+          <path class="leg-b" d="M20 43 L15 66" stroke="#9e3449" stroke-width="4" stroke-linecap="round" />
+          <path class="leg-a" d="M24 43 L29 66" stroke="#e56b82" stroke-width="4" stroke-linecap="round" />
+        </svg>
+      </div>
+    </div>
+
+    <main class="card">
+      <span class="pill">${isBirthdayToday ? "Today Is the Day ✨" : "Birthday Countdown"}</span>
+      <h1>${headline}</h1>
+      <p class="lead">${subtext}</p>
+      <div class="note-box">"${escapeHtml(todaysNote)}"</div>
+      ${songSection}
+      ${giftSection}
+      <h2>Little Things I Adore About You</h2>
+      <ul>
+        ${reasonsHtml}
+      </ul>
+      <footer>Updated automatically for December 14</footer>
+    </main>
+    <script>
+      const btn = document.getElementById("reveal-gift-btn");
+      const panel = document.getElementById("gift-reveal");
+      const img = document.getElementById("gift-photo-img");
+      const caption = document.getElementById("gift-photo-caption");
+      const playSongBtn = document.getElementById("play-song-btn");
+      const songLink = document.getElementById("birthday-song-link");
+      const directAudio = document.getElementById("direct-birthday-audio");
+
+      if (img && caption) {
+        const defaultCaption = caption.textContent;
+        img.addEventListener("error", () => {
+          img.style.display = "none";
+          caption.textContent =
+            "Could not load public/us.jpeg yet — verify that us.jpeg is inside public/ and the latest GitHub Actions deployment finished.";
+        });
+        img.addEventListener("load", () => {
+          img.style.display = "";
+          caption.textContent = defaultCaption;
+        });
+      }
+
+      if (btn && panel) {
+        btn.addEventListener("click", () => {
+          const isHidden = panel.hasAttribute("hidden");
+          if (isHidden) {
+            panel.removeAttribute("hidden");
+            btn.setAttribute("aria-expanded", "true");
+            btn.textContent = "Hide gift photo";
+          } else {
+            panel.setAttribute("hidden", "");
+            btn.setAttribute("aria-expanded", "false");
+            btn.textContent = ${JSON.stringify(CONFIG.giftLabel)};
+          }
+        });
+      }
+
+      function triggerBirthdaySong(openExternal) {
+        if (directAudio) {
+          directAudio.play().catch(() => {});
+        }
+        if (openExternal && songLink && songLink.href) {
+          window.open(songLink.href, "_blank", "noopener,noreferrer");
+        }
+      }
+
+      if (playSongBtn) {
+        playSongBtn.addEventListener("click", () => {
+          triggerBirthdaySong(true);
+        });
+      }
+
+      if (directAudio) {
+        document.addEventListener("pointerdown", () => {
+          directAudio.play().catch(() => {});
+        }, { once: true });
+      }
+    </script>
+  </body>
+</html>
+`;
+
+fs.writeFileSync("public/index.html", html, "utf8");
+console.log(`Built page for ${todayMonthDay} (daysLeft=${daysLeft})`);
