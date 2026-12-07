@@ -1,14 +1,14 @@
 import fs from "node:fs";
 
 const CONFIG = {
-  girlfriendName: "Her Name",
+  girlfriendName: "Aiswarya",
   birthdayMonthDay: "12-14", // December 14
   birthdayMessage:
-    "Happy Birthday, my love! Every single day with you is my favorite chapter. Here's to celebrating you today and always.",
+    "Happy Birthday, Aiswarya! Every single day with you is my favorite chapter. Here's to celebrating you today and always.",
 
   // Revealed when she clicks "Click here for the gift"
   giftLabel: "Click here for the gift 🎁",
-  photoUrl: "./us.jpg",
+  photoUrl: "./us.jpeg",
   photoCaption: "One of my favorite moments with you",
 
   // Your song link
@@ -16,7 +16,7 @@ const CONFIG = {
   songUrl:
     "https://www.youtube.com/watch?v=b68HETiNO98&list=RDb68HETiNO98&start_radio=1",
 
-  // 7-day countdown leading into December 14!
+  // Countdown messages leading into December 14
   dateMessages: {
     "12-07": "7 days to go! Still smiling thinking about our favorite memories together.",
     "12-08": "6 days left: Reminder that you make ordinary days feel like my favorite days.",
@@ -25,10 +25,9 @@ const CONFIG = {
     "12-11": "3 days left: Thank you for bringing so much warmth and care into my life.",
     "12-12": "2 days left: Almost birthday week finale—get ready!",
     "12-13": "Tomorrow is the big day! Sleep well tonight, birthday girl.",
-    "12-14": "IT'S FINALLY DECEMBER 14! Happy Birthday! Open your gift/card when you're ready."
+    "12-14": "IT'S FINALLY DECEMBER 14! Happy Birthday, Aiswarya! Open your gift/card when you're ready."
   },
 
-  // Fallback notes for any other date
   fallbackNotes: [
     "Counting down the days until December 14!",
     "You bring so much warmth and happiness into my life every single day.",
@@ -78,14 +77,13 @@ function escapeHtml(str) {
 }
 
 const hearts = [
-  { left: "8%", size: "1.1rem", delay: "0s", duration: "11s", symbol: "♥" },
-  { left: "18%", size: "1.5rem", delay: "3s", duration: "14s", symbol: "♡" },
-  { left: "31%", size: "0.95rem", delay: "6s", duration: "10s", symbol: "✦" },
-  { left: "46%", size: "1.35rem", delay: "2s", duration: "13s", symbol: "♥" },
-  { left: "62%", size: "1.05rem", delay: "5s", duration: "12s", symbol: "♡" },
-  { left: "75%", size: "1.6rem", delay: "1s", duration: "15s", symbol: "♥" },
-  { left: "86%", size: "1rem", delay: "7s", duration: "11s", symbol: "✦" },
-  { left: "93%", size: "1.3rem", delay: "4s", duration: "13s", symbol: "♥" }
+  { left: "7%", size: "1.1rem", delay: "0s", duration: "11s", symbol: "♥" },
+  { left: "19%", size: "1.45rem", delay: "3s", duration: "14s", symbol: "♡" },
+  { left: "34%", size: "0.95rem", delay: "6s", duration: "10s", symbol: "✦" },
+  { left: "52%", size: "1.3rem", delay: "2s", duration: "13s", symbol: "♥" },
+  { left: "69%", size: "1.05rem", delay: "5s", duration: "12s", symbol: "♡" },
+  { left: "83%", size: "1.55rem", delay: "1s", duration: "15s", symbol: "♥" },
+  { left: "92%", size: "1rem", delay: "7s", duration: "11s", symbol: "✦" }
 ];
 
 const heartsHtml = hearts
@@ -95,14 +93,22 @@ const heartsHtml = hearts
   )
   .join("\n        ");
 
-const giftSection = CONFIG.photoUrl
+const cacheBustedPhotoUrl = CONFIG.photoUrl
+  ? `${CONFIG.photoUrl}${CONFIG.photoUrl.includes("?") ? "&" : "?"}v=${nowUtc.getTime()}`
+  : "";
+
+const giftSection = cacheBustedPhotoUrl
   ? `<div class="gift-section">
       <button type="button" class="gift-btn" id="reveal-gift-btn" aria-expanded="false" aria-controls="gift-reveal">
         ${escapeHtml(CONFIG.giftLabel)}
       </button>
       <figure class="photo-wrap" id="gift-reveal" hidden>
-        <img src="${escapeHtml(CONFIG.photoUrl)}" alt="${escapeHtml(CONFIG.photoCaption)}" />
-        <figcaption>${escapeHtml(CONFIG.photoCaption)}</figcaption>
+        <img
+          id="gift-photo-img"
+          src="${escapeHtml(cacheBustedPhotoUrl)}"
+          alt="${escapeHtml(CONFIG.photoCaption)}"
+        />
+        <figcaption id="gift-photo-caption">${escapeHtml(CONFIG.photoCaption)}</figcaption>
       </figure>
     </div>`
   : "";
@@ -143,7 +149,6 @@ const html = `<!doctype html>
       :root {
         --card: rgba(255, 255, 255, 0.88);
         --accent: #e11d48;
-        --accent-hover: #be123c;
         --accent-soft: #ffe4e6;
         --text: #27171c;
         --muted: #6b4c57;
@@ -154,7 +159,7 @@ const html = `<!doctype html>
         min-height: 100vh;
         display: grid;
         place-items: center;
-        padding: 1.5rem;
+        padding: 1.5rem 1.5rem 7.5rem;
         position: relative;
         overflow-x: hidden;
         background: linear-gradient(-45deg, #ffe4e6, #ffd6e7, #fce7f3, #fff1f2);
@@ -189,20 +194,104 @@ const html = `<!doctype html>
           transform: translateY(0) translateX(0) rotate(0deg) scale(0.95);
           opacity: 0;
         }
-        15% {
-          opacity: 0.9;
-        }
-        50% {
-          transform: translateY(-52vh) translateX(14px) rotate(12deg) scale(1.05);
-        }
-        85% {
-          opacity: 0.75;
-        }
+        15% { opacity: 0.9; }
+        50% { transform: translateY(-52vh) translateX(14px) rotate(12deg) scale(1.05); }
+        85% { opacity: 0.75; }
         100% {
           transform: translateY(-108vh) translateX(-12px) rotate(-10deg) scale(1);
           opacity: 0;
         }
       }
+
+      /* Boy & Girl running toward each other and hugging in the background */
+      .couple-scene {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 10px;
+        height: 105px;
+        pointer-events: none;
+        z-index: 0;
+        opacity: 0.55;
+      }
+      .runner {
+        position: absolute;
+        bottom: 8px;
+        width: 44px;
+        height: 74px;
+      }
+      .runner svg {
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+      .boy {
+        left: 50%;
+        animation: boyRunHug 8s ease-in-out infinite;
+      }
+      .girl {
+        left: 50%;
+        animation: girlRunHug 8s ease-in-out infinite;
+      }
+      .leg-a, .leg-b, .arm-a, .arm-b {
+        transform-box: fill-box;
+        transform-origin: top center;
+      }
+      .leg-a { animation: strideA 0.45s ease-in-out infinite alternate; }
+      .leg-b { animation: strideB 0.45s ease-in-out infinite alternate; }
+      .arm-a { animation: swingA 0.45s ease-in-out infinite alternate; }
+      .arm-b { animation: swingB 0.45s ease-in-out infinite alternate; }
+
+      .hug-burst {
+        position: absolute;
+        left: 50%;
+        bottom: 74px;
+        transform: translateX(-50%) scale(0.4);
+        font-size: 1.5rem;
+        color: #e11d48;
+        opacity: 0;
+        animation: hugHeartPop 8s ease-in-out infinite;
+      }
+
+      @keyframes boyRunHug {
+        0%   { transform: translateX(-34vw) scaleX(1); }
+        38%  { transform: translateX(-20px) scaleX(1); }
+        46%, 74% { transform: translateX(-22px) scaleX(1); }
+        84%  { transform: translateX(-24vw) scaleX(-1); }
+        94%  { transform: translateX(-34vw) scaleX(-1); }
+        100% { transform: translateX(-34vw) scaleX(1); }
+      }
+      @keyframes girlRunHug {
+        0%   { transform: translateX(34vw) scaleX(-1); }
+        38%  { transform: translateX(4px) scaleX(-1); }
+        46%, 74% { transform: translateX(2px) scaleX(-1); }
+        84%  { transform: translateX(24vw) scaleX(1); }
+        94%  { transform: translateX(34vw) scaleX(1); }
+        100% { transform: translateX(34vw) scaleX(-1); }
+      }
+      @keyframes strideA {
+        0%   { transform: rotate(-28deg); }
+        100% { transform: rotate(28deg); }
+      }
+      @keyframes strideB {
+        0%   { transform: rotate(28deg); }
+        100% { transform: rotate(-28deg); }
+      }
+      @keyframes swingA {
+        0%   { transform: rotate(26deg); }
+        100% { transform: rotate(-24deg); }
+      }
+      @keyframes swingB {
+        0%   { transform: rotate(-26deg); }
+        100% { transform: rotate(24deg); }
+      }
+      @keyframes hugHeartPop {
+        0%, 42% { opacity: 0; transform: translate(-50%, 6px) scale(0.4); }
+        52%      { opacity: 0.95; transform: translate(-50%, -14px) scale(1.2); }
+        72%      { opacity: 0.85; transform: translate(-50%, -26px) scale(1.05); }
+        80%, 100% { opacity: 0; transform: translate(-50%, -34px) scale(0.6); }
+      }
+
       .card {
         position: relative;
         z-index: 1;
@@ -327,7 +416,9 @@ const html = `<!doctype html>
         color: var(--muted);
       }
       @media (prefers-reduced-motion: reduce) {
-        body, .heart { animation: none; }
+        body, .heart, .boy, .girl, .leg-a, .leg-b, .arm-a, .arm-b, .hug-burst {
+          animation: none;
+        }
       }
     </style>
   </head>
@@ -335,6 +426,32 @@ const html = `<!doctype html>
     <div class="bg-hearts" aria-hidden="true">
       ${heartsHtml}
     </div>
+
+    <div class="couple-scene" aria-hidden="true">
+      <div class="hug-burst">♥</div>
+      <div class="runner boy">
+        <svg viewBox="0 0 44 74">
+          <circle cx="22" cy="12" r="7" fill="#be123c" />
+          <path class="arm-b" d="M22 22 L12 36" stroke="#be123c" stroke-width="4" stroke-linecap="round" />
+          <rect x="17" y="21" width="10" height="20" rx="4" fill="#e11d48" />
+          <path class="arm-a" d="M23 23 L35 34" stroke="#be123c" stroke-width="4" stroke-linecap="round" />
+          <path class="leg-b" d="M20 41 L14 66" stroke="#881337" stroke-width="4.5" stroke-linecap="round" />
+          <path class="leg-a" d="M24 41 L30 66" stroke="#be123c" stroke-width="4.5" stroke-linecap="round" />
+        </svg>
+      </div>
+      <div class="runner girl">
+        <svg viewBox="0 0 44 74">
+          <circle cx="22" cy="12" r="7" fill="#db2777" />
+          <path d="M15 11 Q14 22 13 26" stroke="#be185d" stroke-width="3.5" fill="none" stroke-linecap="round" />
+          <path class="arm-b" d="M22 22 L12 36" stroke="#db2777" stroke-width="3.8" stroke-linecap="round" />
+          <path d="M16 21 L28 21 L32 43 L12 43 Z" fill="#f43f5e" />
+          <path class="arm-a" d="M23 23 L35 34" stroke="#db2777" stroke-width="3.8" stroke-linecap="round" />
+          <path class="leg-b" d="M20 43 L15 66" stroke="#be185d" stroke-width="4" stroke-linecap="round" />
+          <path class="leg-a" d="M24 43 L29 66" stroke="#f43f5e" stroke-width="4" stroke-linecap="round" />
+        </svg>
+      </div>
+    </div>
+
     <main class="card">
       <span class="pill">${isBirthdayToday ? "Today Is the Day ✨" : "Birthday Countdown"}</span>
       <h1>${headline}</h1>
@@ -351,6 +468,22 @@ const html = `<!doctype html>
     <script>
       const btn = document.getElementById("reveal-gift-btn");
       const panel = document.getElementById("gift-reveal");
+      const img = document.getElementById("gift-photo-img");
+      const caption = document.getElementById("gift-photo-caption");
+
+      if (img && caption) {
+        const defaultCaption = caption.textContent;
+        img.addEventListener("error", () => {
+          img.style.display = "none";
+          caption.textContent =
+            "Could not load public/us.jpeg yet — verify that us.jpeg is inside public/ and the latest GitHub Actions deployment finished.";
+        });
+        img.addEventListener("load", () => {
+          img.style.display = "";
+          caption.textContent = defaultCaption;
+        });
+      }
+
       if (btn && panel) {
         btn.addEventListener("click", () => {
           const isHidden = panel.hasAttribute("hidden");
