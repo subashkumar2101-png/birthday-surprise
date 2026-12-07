@@ -77,6 +77,24 @@ function escapeHtml(str) {
     .replaceAll('"', "&quot;");
 }
 
+const hearts = [
+  { left: "8%", size: "1.1rem", delay: "0s", duration: "11s", symbol: "♥" },
+  { left: "18%", size: "1.5rem", delay: "3s", duration: "14s", symbol: "♡" },
+  { left: "31%", size: "0.95rem", delay: "6s", duration: "10s", symbol: "✦" },
+  { left: "46%", size: "1.35rem", delay: "2s", duration: "13s", symbol: "♥" },
+  { left: "62%", size: "1.05rem", delay: "5s", duration: "12s", symbol: "♡" },
+  { left: "75%", size: "1.6rem", delay: "1s", duration: "15s", symbol: "♥" },
+  { left: "86%", size: "1rem", delay: "7s", duration: "11s", symbol: "✦" },
+  { left: "93%", size: "1.3rem", delay: "4s", duration: "13s", symbol: "♥" }
+];
+
+const heartsHtml = hearts
+  .map(
+    (h) =>
+      `<span class="heart" style="left:${h.left};font-size:${h.size};animation-delay:${h.delay};animation-duration:${h.duration};">${h.symbol}</span>`
+  )
+  .join("\n        ");
+
 const giftSection = CONFIG.photoUrl
   ? `<div class="gift-section">
       <button type="button" class="gift-btn" id="reveal-gift-btn" aria-expanded="false" aria-controls="gift-reveal">
@@ -123,8 +141,7 @@ const html = `<!doctype html>
     <title>For ${escapeHtml(CONFIG.girlfriendName)}</title>
     <style>
       :root {
-        --bg: #fff5f7;
-        --card: #ffffff;
+        --card: rgba(255, 255, 255, 0.88);
         --accent: #e11d48;
         --accent-hover: #be123c;
         --accent-soft: #ffe4e6;
@@ -138,47 +155,98 @@ const html = `<!doctype html>
         display: grid;
         place-items: center;
         padding: 1.5rem;
-        background: radial-gradient(circle at top, #ffe4e6, var(--bg) 65%);
-        font-family: system-ui, -apple-system, sans-serif;
+        position: relative;
+        overflow-x: hidden;
+        background: linear-gradient(-45deg, #ffe4e6, #ffd6e7, #fce7f3, #fff1f2);
+        background-size: 320% 320%;
+        animation: romanticGradient 16s ease infinite;
+        font-family: "Georgia", system-ui, -apple-system, sans-serif;
         color: var(--text);
       }
+      @keyframes romanticGradient {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+      }
+      .bg-hearts {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        overflow: hidden;
+        z-index: 0;
+      }
+      .heart {
+        position: fixed;
+        bottom: -2rem;
+        color: rgba(225, 29, 72, 0.24);
+        animation-name: floatUp;
+        animation-timing-function: linear;
+        animation-iteration-count: infinite;
+        user-select: none;
+      }
+      @keyframes floatUp {
+        0% {
+          transform: translateY(0) translateX(0) rotate(0deg) scale(0.95);
+          opacity: 0;
+        }
+        15% {
+          opacity: 0.9;
+        }
+        50% {
+          transform: translateY(-52vh) translateX(14px) rotate(12deg) scale(1.05);
+        }
+        85% {
+          opacity: 0.75;
+        }
+        100% {
+          transform: translateY(-108vh) translateX(-12px) rotate(-10deg) scale(1);
+          opacity: 0;
+        }
+      }
       .card {
+        position: relative;
+        z-index: 1;
         width: 100%;
         max-width: 620px;
         background: var(--card);
-        border: 1px solid #fecdd3;
-        border-radius: 24px;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(251, 113, 133, 0.35);
+        border-radius: 26px;
         padding: 2.25rem;
-        box-shadow: 0 20px 50px rgba(225, 29, 72, 0.08);
+        box-shadow: 0 24px 60px rgba(225, 29, 72, 0.14);
       }
       .pill {
         display: inline-block;
         background: var(--accent-soft);
         color: var(--accent);
+        font-family: system-ui, -apple-system, sans-serif;
         font-weight: 600;
         font-size: 0.85rem;
-        padding: 0.35rem 0.8rem;
+        padding: 0.35rem 0.85rem;
         border-radius: 999px;
       }
       h1 {
         margin: 1rem 0 0.6rem;
-        font-size: clamp(1.75rem, 4vw, 2.4rem);
+        font-size: clamp(1.8rem, 4.2vw, 2.5rem);
         line-height: 1.2;
+        letter-spacing: -0.01em;
       }
       p.lead {
         margin: 0 0 1.5rem;
         color: var(--muted);
+        font-family: system-ui, -apple-system, sans-serif;
         font-size: 1.05rem;
         line-height: 1.6;
       }
       .note-box {
-        background: #fff1f2;
+        background: rgba(255, 241, 242, 0.9);
         border-left: 4px solid var(--accent);
-        border-radius: 12px;
+        border-radius: 14px;
         padding: 1rem 1.25rem;
         margin-bottom: 1.5rem;
         font-style: italic;
-        line-height: 1.55;
+        line-height: 1.6;
       }
       .gift-section {
         margin-bottom: 1.5rem;
@@ -188,15 +256,19 @@ const html = `<!doctype html>
         cursor: pointer;
         border: none;
         border-radius: 14px;
-        padding: 0.9rem 1.25rem;
-        background: var(--accent);
+        padding: 0.95rem 1.25rem;
+        background: linear-gradient(135deg, #e11d48, #f43f5e);
         color: #ffffff;
+        font-family: system-ui, -apple-system, sans-serif;
         font-size: 1rem;
         font-weight: 600;
-        transition: background 0.2s ease, transform 0.15s ease;
+        box-shadow: 0 10px 24px rgba(225, 29, 72, 0.22);
+        transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease;
       }
       .gift-btn:hover {
-        background: var(--accent-hover);
+        filter: brightness(1.04);
+        transform: translateY(-1px);
+        box-shadow: 0 14px 28px rgba(225, 29, 72, 0.28);
       }
       .gift-btn:active {
         transform: scale(0.99);
@@ -214,6 +286,7 @@ const html = `<!doctype html>
       }
       .photo-wrap figcaption {
         margin-top: 0.55rem;
+        font-family: system-ui, -apple-system, sans-serif;
         font-size: 0.88rem;
         color: var(--muted);
       }
@@ -221,11 +294,12 @@ const html = `<!doctype html>
         display: flex;
         align-items: center;
         gap: 0.85rem;
-        background: #fff8f9;
+        background: rgba(255, 248, 249, 0.92);
         border: 1px solid #fecdd3;
         border-radius: 14px;
         padding: 0.85rem 1.1rem;
         margin-bottom: 1.5rem;
+        font-family: system-ui, -apple-system, sans-serif;
       }
       .song-box span { font-size: 1.5rem; }
       .song-label { font-size: 0.78rem; color: var(--muted); }
@@ -236,23 +310,31 @@ const html = `<!doctype html>
       }
       .song-box a:hover { text-decoration: underline; }
       h2 {
-        font-size: 1.05rem;
+        font-size: 1.1rem;
         margin: 0 0 0.6rem;
         color: var(--accent);
       }
       ul {
         margin: 0;
         padding-left: 1.25rem;
-        line-height: 1.7;
+        line-height: 1.75;
+        font-family: system-ui, -apple-system, sans-serif;
       }
       footer {
         margin-top: 1.75rem;
+        font-family: system-ui, -apple-system, sans-serif;
         font-size: 0.82rem;
         color: var(--muted);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        body, .heart { animation: none; }
       }
     </style>
   </head>
   <body>
+    <div class="bg-hearts" aria-hidden="true">
+      ${heartsHtml}
+    </div>
     <main class="card">
       <span class="pill">${isBirthdayToday ? "Today Is the Day ✨" : "Birthday Countdown"}</span>
       <h1>${headline}</h1>
