@@ -1,7 +1,7 @@
 import fs from "node:fs";
 
 // Customize these details before committing!
-const GIRLFRIEND_NAME = "Her Name";
+const GIRLFRIEND_NAME = "Aiswarya";
 const BIRTHDAY_MONTH_DAY = "12-25"; // Format: MM-DD (example: "12-25" for Dec 25)
 const BIRTHDAY_MESSAGE = `Happy Birthday, ${GIRLFRIEND_NAME}! Every day with you feels brighter, warmer, and more special. Here's to another amazing year of laughs, adventures, and us.`;
 
